@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lesson Log 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --board:#1f3a2c;
+  --board-2:#254531;
+  --chalk:#eef3ea;
+  --chalk-dim:#b9c9bb;
+  --rule:#3a5a45;
+  --blue:#5b8fd6;
+  --blue-dim:#284a6e;
+  --gold:#d9b34a;
+  --gold-dim:#5c4c1f;
+  --green:#7cbf6c;
+  --green-dim:#2e4a29;
+  --ink-red:#b0453f;
+  --paper:#f4f1e6;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:transparent;}
+body{
+  font-family:'Inter',sans-serif;
+  color:var(--chalk);
+  background:radial-gradient(ellipse at top, var(--board-2), var(--board));
+  min-height:100vh;
+}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px;}
+
+.header{
+  text-align:center;
+  padding:10px 0 22px;
+  border-bottom:2px dashed var(--rule);
+  margin-bottom:20px;
+  position:relative;
+}
+.header h1{
+  font-family:'Special Elite',monospace;
+  font-size:clamp(26px,5vw,40px);
+  letter-spacing:1px;
+  margin:0 0 6px;
+  color:var(--chalk);
+  text-shadow:0 0 14px rgba(238,243,234,0.15);
+}
+.header .sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  color:var(--chalk-dim);
+  display:flex;
+  gap:14px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.header .sub span{display:inline-flex;align-items:center;gap:6px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.dot.blue{background:var(--blue);}
+.dot.gold{background:var(--gold);}
+.dot.green{background:var(--green);}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-bottom:10px;
+}
+.chip{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  padding:7px 13px;
+  border-radius:20px;
+  border:1.5px solid var(--rule);
+  cursor:pointer;
+  background:transparent;
+  color:var(--chalk-dim);
+  transition:all .15s ease;
+  user-select:none;
+}
+.chip.blue.active{background:var(--blue-dim);border-color:var(--blue);color:var(--chalk);}
+.chip.gold.active{background:var(--gold-dim);border-color:var(--gold);color:var(--chalk);}
+.chip.green.active{background:var(--green-dim);border-color:var(--green);color:var(--chalk);}
+.chip.gaps.active{background:#5a2a26;border-color:var(--ink-red);color:var(--chalk);}
+.chip.off.active{background:#3a3a3a;border-color:var(--chalk-dim);color:var(--chalk);}
+.chip.assess.active{background:#4a3a1a;border-color:var(--gold);color:var(--chalk);}
+.spacer{flex:1;}
+.search{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  background:rgba(0,0,0,0.2);
+  border:1.5px solid var(--rule);
+  border-radius:20px;
+  padding:7px 13px;
+  color:var(--chalk);
+  outline:none;
+  min-width:140px;
+}
+.search::placeholder{color:var(--chalk-dim);}
+.addbtn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  padding:7px 15px;
+  border-radius:20px;
+  border:1.5px solid var(--chalk-dim);
+  background:var(--chalk);
+  color:var(--board);
+  font-weight:600;
+  cursor:pointer;
+}
+.addbtn:hover{background:#fff;}
+
+.gapbar{
+  margin:14px 0 22px;
+  padding:12px 16px;
+  border:1.5px dashed var(--ink-red);
+  border-radius:8px;
+  background:rgba(176,69,63,0.12);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  color:#f0d3d1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+.gapbar b{color:#ffb3ac;}
+
+.tabs{
+  display:flex;
+  gap:4px;
+  margin-bottom:16px;
+  border-bottom:2px solid var(--rule);
+  flex-wrap:wrap;
+}
+.tab{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  padding:9px 15px;
+  border:none;
+  background:transparent;
+  color:var(--chalk-dim);
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-2px;
+  transition:color .15s ease;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.tab:hover{color:var(--chalk);}
+.tab.active{color:var(--chalk);border-bottom-color:var(--chalk);}
+.tab .badge{
+  font-size:10px;
+  background:var(--ink-red);
+  color:#fff;
+  border-radius:9px;
+  padding:1px 6px;
+  min-width:16px;
+  text-align:center;
+}
+.tab .badge.zero{background:var(--rule);color:var(--chalk-dim);}
+
+.view{display:none;}
+.view.active{display:block;}
+
+.panel{
+  background:rgba(0,0,0,0.15);
+  border-radius:8px;
+  padding:16px 18px;
+  margin-bottom:14px;
+}
+.panel h3{
+  font-family:'Special Elite',monospace;
+  font-size:14px;
+  letter-spacing:1px;
+  margin:0 0 12px;
+  color:var(--chalk);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.panel h3 .tick{width:10px;height:10px;border-radius:2px;}
+.panel h3 .tick.blue{background:var(--blue);}
+.panel h3 .tick.gold{background:var(--gold);}
+.panel h3 .tick.green{background:var(--green);}
+
+.pending-item{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  padding:9px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.pending-item:last-child{border-bottom:none;}
+.pending-check{
+  flex:0 0 auto;
+  width:20px;height:20px;
+  border:2px solid var(--chalk-dim);
+  border-radius:5px;
+  cursor:pointer;
+  margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;color:transparent;
+  transition:all .12s ease;
+}
+.pending-check:hover{border-color:var(--chalk);}
+.pending-check.done{background:var(--green);border-color:var(--green);color:#12240f;}
+.pending-body{flex:1;min-width:0;}
+.pending-name{font-size:14px;color:var(--chalk);}
+.pending-name.done{text-decoration:line-through;color:var(--chalk-dim);}
+.pending-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);margin-top:2px;}
+.pending-add{
+  display:flex;gap:8px;margin-top:10px;
+}
+.pending-add input{
+  flex:1;
+  font-family:'Inter',sans-serif;font-size:13px;
+  background:rgba(0,0,0,0.2);
+  border:1.5px solid var(--rule);
+  border-radius:6px;padding:6px 10px;color:var(--chalk);outline:none;
+}
+.pending-add button{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;
+  padding:6px 12px;border-radius:6px;border:1.5px solid var(--chalk-dim);
+  background:transparent;color:var(--chalk);cursor:pointer;
+}
+
+.mat-row{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);
+  align-items:baseline;
+}
+.mat-row:last-child{border-bottom:none;}
+.mat-name{font-size:13.5px;color:var(--chalk);word-break:break-word;}
+.mat-uses{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  color:var(--chalk-dim);white-space:nowrap;flex:0 0 auto;
+}
+
+.kd-row{
+  display:flex;gap:14px;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.kd-row:last-child{border-bottom:none;}
+.kd-date{
+  font-family:'Special Elite',monospace;font-size:14px;color:var(--chalk);
+  flex:0 0 110px;
+}
+.kd-date .rel{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--chalk-dim);}
+.kd-what{font-size:13.5px;color:var(--chalk);}
+.kd-what .k{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-red);margin-right:6px;}
+.kd-past .kd-date,.kd-past .kd-what{opacity:0.45;}
+
+.prog-bar-wrap{margin:6px 0 14px;}
+.prog-label{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);margin-bottom:4px;}
+.prog-track{height:8px;background:rgba(0,0,0,0.3);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;}
+.prog-fill.blue{background:var(--blue);}
+.prog-fill.gold{background:var(--gold);}
+.prog-fill.green{background:var(--green);}
+.nudge{
+  background:rgba(217,179,74,0.12);
+  border:1.5px dashed var(--gold);
+  border-radius:8px;padding:12px 15px;margin-bottom:14px;
+  font-size:13px;color:#f0e2b8;line-height:1.5;
+}
+.nudge b{color:var(--gold);}
+.cov-item{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--chalk-dim);padding:4px 0;display:flex;justify-content:space-between;}
+.cov-item b{color:var(--chalk);}
+
+.dash-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
+}
+.dash-today{
+  font-family:'Special Elite',monospace;
+}
+.dash-today .big{
+  font-size:clamp(22px,4vw,30px);
+  color:var(--chalk);
+  line-height:1.1;
+}
+.dash-today .small{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--chalk-dim);
+  margin-top:3px;
+}
+.week-nav{display:flex;gap:6px;align-items:center;}
+.week-nav button{
+  font-family:'IBM Plex Mono',monospace;font-size:13px;
+  width:32px;height:32px;border-radius:8px;
+  border:1.5px solid var(--rule);background:transparent;color:var(--chalk);cursor:pointer;
+}
+.week-nav button:hover{border-color:var(--chalk-dim);}
+.week-nav .wk-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);min-width:120px;text-align:center;}
+
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;}
+.stat{
+  flex:1 1 150px;
+  background:rgba(0,0,0,0.18);
+  border-radius:8px;
+  padding:14px 16px;
+  border-left:4px solid var(--rule);
+}
+.stat.warn{border-left-color:var(--ink-red);}
+.stat.soon{border-left-color:var(--gold);}
+.stat.ok{border-left-color:var(--green);}
+.stat .n{font-family:'Special Elite',monospace;font-size:26px;color:var(--chalk);line-height:1;}
+.stat .n.sm{font-size:16px;}
+.stat .l{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--chalk-dim);margin-top:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.stat .sub{font-size:12px;color:var(--chalk-dim);margin-top:4px;}
+.stat.clickable{cursor:pointer;transition:background .15s ease;}
+.stat.clickable:hover{background:rgba(0,0,0,0.3);}
+
+.week-day{
+  display:flex;gap:14px;padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.week-day.today{
+  background:rgba(238,243,234,0.05);
+  border-radius:8px;padding:10px 12px;margin:0 -12px;
+  border-bottom:none;
+}
+.week-day.empty .wd-cards{color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:12px;padding-top:6px;font-style:italic;}
+.wd-add{
+  font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--chalk-dim);
+  border:1.5px dashed var(--rule);border-radius:6px;padding:7px 11px;cursor:pointer;
+  transition:all .15s ease;
+}
+.wd-add:hover{color:var(--chalk);border-color:var(--chalk-dim);background:rgba(255,255,255,0.04);}
+.wd-badge{flex:0 0 54px;text-align:center;padding-top:2px;}
+.wd-badge .dow{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--chalk-dim);text-transform:uppercase;}
+.wd-badge .num{font-family:'Special Elite',monospace;font-size:20px;color:var(--chalk);line-height:1;}
+.wd-badge .todaydot{width:6px;height:6px;border-radius:50%;background:var(--ink-red);margin:3px auto 0;}
+.wd-cards{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+.mini{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(0,0,0,0.18);border-radius:6px;padding:7px 11px;cursor:pointer;
+  border-left:3px solid var(--chalk-dim);
+}
+.mini:hover{background:rgba(0,0,0,0.3);}
+.mini.blue{border-left-color:var(--blue);}
+.mini.gold{border-left-color:var(--gold);}
+.mini.green{border-left-color:var(--green);}
+.mini.unplanned{border-left-style:dotted;opacity:0.65;}
+.mini .mt{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--chalk-dim);flex:0 0 42px;}
+.mini .ma{font-size:13px;color:var(--chalk);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mini .mk{font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-red);flex:0 0 auto;}
+
+.dash-section-title{
+  font-family:'Special Elite',monospace;font-size:13px;letter-spacing:2px;
+  color:var(--chalk-dim);text-transform:uppercase;
+  margin:22px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:5px;
+}
+
+.month{
+  margin:34px 0 10px;
+  font-family:'Special Elite',monospace;
+  font-size:15px;
+  letter-spacing:3px;
+  color:var(--chalk-dim);
+  text-transform:uppercase;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:6px;
+}
+
+.day-row{
+  display:flex;
+  gap:14px;
+  padding:10px 0;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.day-badge{
+  flex:0 0 52px;
+  text-align:center;
+  padding-top:4px;
+}
+.day-badge .num{
+  font-family:'Special Elite',monospace;
+  font-size:22px;
+  line-height:1;
+  color:var(--chalk);
+}
+.day-badge .dow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  color:var(--chalk-dim);
+  text-transform:uppercase;
+}
+.entries{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;}
+
+.card{
+  position:relative;
+  background:rgba(0,0,0,0.18);
+  border-left:4px solid var(--chalk-dim);
+  border-radius:6px;
+  padding:10px 14px;
+  cursor:pointer;
+  transition:background .15s ease;
+}
+.card:hover{background:rgba(0,0,0,0.3);}
+.card.blue{border-left-color:var(--blue);}
+.card.gold{border-left-color:var(--gold);}
+.card.green{border-left-color:var(--green);}
+.card.unplanned{border-left-style:dotted;opacity:0.7;}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
+.card-class{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--chalk-dim);
+}
+.card-time{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--chalk-dim);}
+.card-aim{font-size:14px;margin-top:3px;color:var(--chalk);}
+.card-aim.empty{color:var(--chalk-dim);font-style:italic;}
+.card-notes{margin-top:5px;font-size:12px;color:var(--chalk-dim);line-height:1.5;}
+.card-mats{margin-top:5px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:#a9c4d4;}
+
+.stamp{
+  position:absolute;
+  top:8px;
+  right:10px;
+  font-family:'Special Elite',monospace;
+  font-size:10px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--ink-red);
+  border:2px solid var(--ink-red);
+  border-radius:50%;
+  width:56px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  transform:rotate(-9deg);
+  opacity:0.85;
+  line-height:1.1;
+  background:rgba(176,69,63,0.06);
+}
+
+.overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.55);
+  align-items:center;justify-content:center;
+  z-index:50;
+  padding:20px;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--paper);
+  color:#2a2a2a;
+  border-radius:10px;
+  padding:22px 24px;
+  width:100%;
+  max-width:440px;
+  max-height:88vh;
+  overflow-y:auto;
+  font-family:'Inter',sans-serif;
+}
+.modal h2{
+  font-family:'Special Elite',monospace;
+  font-size:19px;
+  margin:0 0 14px;
+  color:#20351f;
+}
+.field{margin-bottom:12px;}
+.field label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  color:#5c5c5c;
+  margin-bottom:4px;
+}
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:8px 10px;
+  border:1.5px solid #cfc9b8;
+  border-radius:6px;
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  background:#fff;
+  color:#222;
+}
+.field textarea{resize:vertical;min-height:54px;}
+.row2{display:flex;gap:10px;}
+.row2 .field{flex:1;}
+.modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px;}
+.btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  padding:8px 16px;
+  border-radius:20px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
+}
+.btn.save{background:#20351f;color:#fff;}
+.btn.cancel{background:transparent;color:#5c5c5c;border:1.5px solid #cfc9b8;}
+.btn.delete{background:transparent;color:var(--ink-red);border:1.5px solid var(--ink-red);}
+
+.curric{
+  margin-top:40px;
+  border-top:2px dashed var(--rule);
+  padding-top:18px;
+}
+.curric summary{
+  cursor:pointer;
+  font-family:'Special Elite',monospace;
+  font-size:14px;
+  letter-spacing:1px;
+  color:var(--chalk-dim);
+  margin-bottom:10px;
+}
+.unit{
+  background:rgba(0,0,0,0.15);
+  border-radius:6px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  font-size:13px;
+  line-height:1.6;
+}
+.unit b{color:var(--chalk);}
+
+.empty-state{
+  text-align:center;
+  padding:50px 10px;
+  color:var(--chalk-dim);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+}
+.loading{text-align:center;padding:60px 10px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;}
+
+@media(max-width:520px){
+  .day-badge{flex-basis:40px;}
+  .toolbar{gap:8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <button id="settingsBtn" title="Connect Google Sheets" style="position:absolute;top:8px;right:6px;background:transparent;border:1.5px solid var(--rule);color:var(--chalk-dim);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;">⚙</button>
+    <h1>THE LOG BOOK — 2026</h1>
+    <div class="sub">
+      <span><span class="dot blue"></span>7° Blue</span>
+      <span><span class="dot gold"></span>8° Upper</span>
+      <span><span class="dot green"></span>I° Green</span>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;margin-top:8px;" id="syncBadge">○ Not connected</div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab active" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="timeline">Timeline</button>
+    <button class="tab" data-view="pending">Make-ups <span class="badge zero" id="pendBadge">0</span></button>
+    <button class="tab" data-view="materials">Materials</button>
+    <button class="tab" data-view="keydates">Key dates</button>
+    <button class="tab" data-view="progress">Progress</button>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="view active" id="view-dashboard"></div>
+
+  <!-- TIMELINE VIEW -->
+  <div class="view" id="view-timeline">
+    <div class="toolbar">
+      <button class="chip blue active" data-cls="blue">7° Blue</button>
+      <button class="chip gold active" data-cls="upper">8° Upper</button>
+      <button class="chip green active" data-cls="green">I° Green</button>
+      <button class="chip gaps" id="gapsChip" data-kind="gaps">Gaps only</button>
+      <button class="chip off" id="offChip" data-kind="off">Off &amp; events</button>
+      <button class="chip assess" id="assessChip" data-kind="assess">Assessments</button>
+      <select class="search" id="monthFilter" style="cursor:pointer;">
+        <option value="all">All months</option>
+      </select>
+      <div class="spacer"></div>
+      <input class="search" id="searchBox" placeholder="Search aims, notes, files…">
+      <button class="addbtn" id="exportBtn" style="background:transparent;color:var(--chalk);border:1.5px solid var(--chalk-dim);">Export ⬇</button>
+      <button class="addbtn" id="addBtn">+ Add entry</button>
+    </div>
+
+    <div class="gapbar" id="gapBar" style="display:none;">
+      <span><b id="gapCount">0</b> lessons still need a plan</span>
+      <span>Show them →</span>
+    </div>
+
+    <div id="timeline"><div class="loading">Loading log…</div></div>
+
+    <details class="curric">
+      <summary>Curriculum reference — units, skills &amp; key info</summary>
+      <div id="curricBody"></div>
+    </details>
+  </div>
+
+  <!-- PENDING VIEW -->
+  <div class="view" id="view-pending"></div>
+
+  <!-- MATERIALS VIEW -->
+  <div class="view" id="view-materials"></div>
+
+  <!-- KEY DATES VIEW -->
+  <div class="view" id="view-keydates"></div>
+
+  <!-- PROGRESS VIEW -->
+  <div class="view" id="view-progress"></div>
+</div>
+
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" style="max-width:520px;">
+    <h2>Connect Google Sheets</h2>
+    <p style="font-size:13px;line-height:1.6;color:#3a3a3a;">
+      This lets your log sync across every device and browser, backed by a Google Sheet in your own account.
+      One-time setup, about 10 minutes:
+    </p>
+    <ol style="font-size:13px;line-height:1.7;color:#3a3a3a;padding-left:20px;">
+      <li>Create a new Google Sheet (any name).</li>
+      <li>Open <b>Extensions → Apps Script</b>.</li>
+      <li>Delete any starter code, then paste in the script below.</li>
+      <li>Click <b>Deploy → New deployment</b> → type: <b>Web app</b>.</li>
+      <li>Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Click <b>Deploy</b>, then authorize it.</li>
+      <li>Copy the Web app URL it gives you and paste it below.</li>
+    </ol>
+    <div class="field">
+      <label>Apps Script code</label>
+      <textarea id="appsScriptCode" readonly style="min-height:110px;font-family:'IBM Plex Mono',monospace;font-size:11px;" onclick="this.select()"></textarea>
+      <button class="btn cancel" id="copyScriptBtn" style="margin-top:6px;">Copy code</button>
+    </div>
+    <div class="field">
+      <label>Web app URL</label>
+      <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <div id="settingsStatus" style="font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:10px;"></div>
+    <div class="modal-actions">
+      <button class="btn delete" id="disconnectBtn" style="display:none;">Disconnect</button>
+      <div style="flex:1;"></div>
+      <button class="btn cancel" id="settingsCancelBtn">Close</button>
+      <button class="btn save" id="settingsSaveBtn">Save &amp; sync</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Add entry</h2>
+    <div class="field">
+      <label>Class</label>
+      <select id="f_cls">
+        <option value="blue">7° Blue</option>
+        <option value="upper">8° Upper</option>
+        <option value="green">I° Green</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="f_date">
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <input type="time" id="f_time">
+      </div>
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <select id="f_kind">
+        <option value="lesson">Lesson</option>
+        <option value="quiz">Quiz</option>
+        <option value="test">Test</option>
+        <option value="mock">Mock test</option>
+        <option value="interview">Interview</option>
+        <option value="holiday">Holiday / day off</option>
+        <option value="recess">Recess</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="unplanned">Not planned yet</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Lesson's aim / title</label>
+      <input type="text" id="f_aim" placeholder="e.g. Present perfect practice">
+    </div>
+    <div class="field">
+      <label>Notes (one per line)</label>
+      <textarea id="f_notes" placeholder="Extra details, reminders, homework…"></textarea>
+    </div>
+    <div class="field">
+      <label>Materials (comma separated)</label>
+      <input type="text" id="f_mats" placeholder="e.g. Unit 2 Worksheet 1.docx, PPT link">
+    </div>
+    <div class="field">
+      <label>Pending / make-up students (comma separated)</label>
+      <input type="text" id="f_pend" placeholder="Students who still owe this — e.g. Ana Pérez">
+    </div>
+    <div class="modal-actions">
+      <button class="btn delete" id="deleteBtn" style="display:none;">Delete</button>
+      <div style="flex:1;"></div>
+      <button class="btn cancel" id="cancelBtn">Cancel</button>
+      <button class="btn save" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLASS_META = {
+  blue:{label:"7° Blue", color:"blue"},
+  upper:{label:"8° Upper", color:"gold"},
+  green:{label:"I° Green", color:"green"}
+};
+const KIND_LABEL = {
+  lesson:"Lesson", quiz:"Quiz", test:"TEST", mock:"MOCK", interview:"INTERVIEW",
+  holiday:"Day off", recess:"Recess", cancelled:"Cancelled", unplanned:"Not planned"
+};
+const STAMP_KINDS = ["test","mock","interview"];
+
+function mk(c,d,t,k,a,n,m,p){ return {id:d+"_"+t+"_"+c+"_"+Math.random().toString(36).slice(2,7), c:c, d:d, t:t||"", k:k, a:a||"", n:n||[], m:m||[], p:p||[]}; }
+function genUnplanned(cls, list, kind){
+  return list.map(([d,t])=>mk(cls,d,t,kind||"unplanned","",[],[]));
+}
+
+let SEED = [];
+
+// ---- 7° BLUE ----
+SEED.push(
+mk("blue","2026-03-05","","lesson","Introducing oneself",
+  ["Video: Introductions | Beginner English","Roleplay: baamboozle.com/game/1086278","Grid game (name/hobby/age…) — signed activity","Extra: \"Just a minute\" — talk about a family member under 1 min"],
+  ["Unit 1 - PPT 1.pptx","All about me - 7th_March 5"]),
+mk("blue","2026-03-09","","lesson","Describe possessions using have got / has got",
+  ["Have got/has got quiz","Fast finishers: Unit 1 - PPT 1.pptx"],["[Adapted] Unit 1 - PPT 2.pptx"]),
+mk("blue","2026-03-10","","lesson","Has/have got practice",
+  ["Informed important assessment dates","Copybook work (some signed)","Dictation"],["[Adapted] Unit 1 - PPT 2.pptx"]),
+mk("blue","2026-03-11","","lesson","Vocabulary & worksheet delivery",
+  ["Delivered printed vocabulary and worksheet","Worked on worksheet 1–3","Dictations returned, signed, kept in folders"],["[Adapted] Unit 1 - PPT 2.pptx"]),
+mk("blue","2026-03-12","","lesson","Family vocabulary + numbers",
+  ["Challenges: review family vocab + extras (siblings, wife, husband, children) + has/have got","Homework: write 6 given numbers"],["Unit 1 - PPT 3.pptx"]),
+mk("blue","2026-03-16","13:45","lesson","Homework check + numbers listening",
+  ["Informed quiz date 19-03 (family, numbers, has/have got)","Worked on worksheet 5, 6, 7","Homework given"],["Unit 1 - PPT 3.pptx"]),
+mk("blue","2026-03-17","14:45","lesson","Family vocab + have/has got + writing",
+  ["Writing task: family member — signed activity"],[]),
+mk("blue","2026-03-18","08:00","lesson","Quiz review",
+  ["Review of contents for quiz","Practice on board/copybook"],["Family Members - Quiz - Cuestionario"]),
+mk("blue","2026-03-19","09:50","quiz","Quiz: family members & have/has got",
+  ["Review on numbers for next week's quiz"],[]),
+mk("blue","2026-03-23","13:45","quiz","Quiz on numbers",
+  ["Delivered checked writings from 17 mar","Feedback on general mistakes","Returned previous quiz"],[]),
+mk("blue","2026-03-24","14:45","lesson","Telling the time",
+  ["Key expressions: a quarter to/past, half past, to & past","Reminder: Mock Test tomorrow"],[]),
+mk("blue","2026-03-25","08:00","mock","Mock Test I",[],[]),
+mk("blue","2026-03-26","09:50","mock","Mock Test I",[],[]),
+mk("blue","2026-03-30","13:50","lesson","Wh- questions",[],[]),
+mk("blue","2026-03-31","14:45","lesson","Intro to KET Reading Part 2",[],["canva.link/lk8zdttg20y8mhk"]),
+mk("blue","2026-04-01","08:00","lesson","Practice Reading Part 2",[],["canva.link/lk8zdttg20y8mhk"]),
+mk("blue","2026-04-02","","cancelled","Class cancelled — Teachers' retreat",[],[]),
+mk("blue","2026-04-06","13:50","lesson","Review have/has got & family vocab",
+  ["Students who completed all challenges got a signature"],["canva.link/91o9lvumhbmgtnp"]),
+mk("blue","2026-04-07","14:45","lesson","Test practice",["7°A took a Biology test earlier"],[]),
+mk("blue","2026-04-08","08:00","lesson","Test practice",["7°C has a Biology test this morning"],[]),
+mk("blue","2026-04-09","09:50","test","TEST 1",["7°B just had a Biology test earlier"],[]),
+mk("blue","2026-04-13","","lesson","Introducing present simple",[],[]),
+mk("blue","2026-04-14","","lesson","Present simple practice (3rd person emphasis)",[],[]),
+mk("blue","2026-04-15","08:00","lesson","Present simple positive/negative practice",[],[]),
+mk("blue","2026-05-04","13:50","lesson","\"Do you like?\" vs \"Would you like to…?\"",
+  ["Ss created 8 interrogative sentences in notebooks"],[]),
+mk("blue","2026-05-05","14:45","lesson","Ask/answer preference questions, short answers",[],["Worksheet Ex. D"]),
+mk("blue","2026-05-06","08:00","lesson","Dialogue draft: preferences & offers",[],["Do/Would you like.pptx"]),
+mk("blue","2026-05-07","09:50","lesson","Revise & practice dialogues",[],["Do/Would you like.pptx"]),
+mk("blue","2026-05-11","13:50","test","Dialogue assessment (preference/invitation questions)",
+  ["Ss with pending dialogue evaluation to present at start of next class"],["Checklist 7mo Quiz 3 adaptado.docx"],[]),
+mk("blue","2026-05-12","14:45","lesson","Skimming & scanning — PET Reading Part 3",
+  ["Pending dialogue evaluations presented at start of class","Reading challenge N°1 solved","Ss told to check vocab in Classroom for quiz"],["canva.link/891vzjwyyf832vd"]),
+mk("blue","2026-05-13","08:00","lesson","Reading Part 3",[],["Unit 2 Worksheet 1.docx"]),
+mk("blue","2026-05-14","09:50","lesson","Reading Part 3",[],["Unit 2 Worksheet 1.docx"]),
+mk("blue","2026-05-18","13:50","quiz","Vocabulary quiz",[],[]),
+mk("blue","2026-05-19","14:45","lesson","KET Listening Part 4",[],["Unit 2 Worksheet 2.docx"]),
+mk("blue","2026-05-20","08:00","lesson","KET Listening Part 4",[],["Unit 2 Worksheet 2.docx"]),
+mk("blue","2026-05-21","09:50","holiday","Day off: Naval Glories Day",[],[]),
+mk("blue","2026-05-25","13:50","lesson","Review for Test",[],[]),
+mk("blue","2026-05-26","14:45","lesson","Review for Test",[],[]),
+mk("blue","2026-05-27","08:00","test","Test N°2",[],[]),
+mk("blue","2026-05-28","09:50","lesson","Intro to Unit 3 contents",[],["Unit Introduction.pptx"]),
+mk("blue","2026-06-01","13:50","lesson","There is / there are — objects in the house",[],["Unit Introduction.pptx"]),
+mk("blue","2026-06-02","14:45","lesson","Real Estate Agent project — Part I",["Expected advance: map creation"],[]),
+mk("blue","2026-06-03","08:00","lesson","Real Estate Agent project — Part II",["Map submission","Script creation"],[]),
+mk("blue","2026-06-04","09:50","lesson","Real Estate Agent project — Part III",["Script revision","Vocabulary quiz"],[]),
+mk("blue","2026-06-08","13:50","test","Oral presentation script — assessed",["Script submission (quiz mark)"],["Unit Introduction.pptx"]),
+mk("blue","2026-06-09","14:45","lesson","Plan oral presentation — PPT draft",[],["Unit Introduction.pptx"]),
+mk("blue","2026-06-10","08:00","lesson","PPT creation with Chromebooks",[],[]),
+mk("blue","2026-06-11","09:50","mock","Mock Test II",[],[]),
+mk("blue","2026-06-15","13:50","mock","Mock Test II",[],[]),
+mk("blue","2026-06-16","14:45","lesson","Students present their projects",[],[]),
+mk("blue","2026-06-17","08:00","lesson","Students present their projects",[],[]),
+mk("blue","2026-06-18","09:50","lesson","End-of-term activities",[],[])
+);
+SEED.push(...genUnplanned("blue",[["2026-07-13","13:50"],["2026-07-14","14:45"],["2026-07-15","08:00"],["2026-07-16","09:50"],
+["2026-07-20","13:50"],["2026-07-21","14:45"],["2026-07-22","08:00"],["2026-07-23","09:50"],
+["2026-07-27","13:50"],["2026-07-28","14:45"],["2026-07-29","08:00"],["2026-07-30","09:50"],
+["2026-08-03","13:50"],["2026-08-04","14:45"],["2026-08-05","08:00"],["2026-08-06","09:50"],
+["2026-08-10","13:50"],["2026-08-11","14:45"],["2026-08-12","08:00"],["2026-08-13","09:50"],
+["2026-08-17","13:50"],["2026-08-18","14:45"],["2026-08-19","08:00"],["2026-08-20","09:50"],
+["2026-08-24","13:50"],["2026-08-25","14:45"],["2026-08-26","08:00"],["2026-08-27","09:50"],
+["2026-08-31","13:50"],
+["2026-09-01","14:45"],["2026-09-02","08:00"],["2026-09-03","09:50"],
+["2026-09-07","13:50"],["2026-09-08","14:45"],["2026-09-09","08:00"],["2026-09-10","09:50"],
+["2026-09-21","13:50"],["2026-09-22","14:45"],["2026-09-23","08:00"],["2026-09-24","09:50"],
+["2026-09-28","13:50"],["2026-09-29","14:45"],["2026-09-30","08:00"]]));
+SEED.push(...genUnplanned("blue",[["2026-09-14","13:50"],["2026-09-15","14:45"],["2026-09-16","08:00"],["2026-09-17","09:50"]],"recess"));
+
+// ---- 8° UPPER ----
+SEED.push(
+mk("upper","2026-03-06","08:00","lesson","B1 Preliminary — listening & speaking parts intro",["5-minute writing"],["Class 2_ B1 Preliminary Parts"]),
+mk("upper","2026-03-09","11:35","lesson","Intro to Unit 1",
+  ["5-minute writing 1 — feedback given from previous","Prompt: \"What's your dream job?\""],["Class 3_ Unit 1 Introduction and R.p1"]),
+mk("upper","2026-03-12","15:25","lesson","Reading Comprehension Booklet — Signs & symbols",
+  ["5-minute writing 2 — feedback on writing 1","Ss keep work in folders"],["Canva: Signs and symbols"]),
+mk("upper","2026-03-13","08:00","lesson","Intro Reading Part 1 (PET)",
+  ["5-minute writing 3 — feedback on writing 2","Prompt: \"What's your daily routine?\""],["Class 3_ Unit 1 Introduction and R.p1","baamboozle.com/game/3150564"]),
+mk("upper","2026-03-16","11:35","lesson","Review Reading Part 1 (PET)",
+  ["Informed dates: quiz 19-03, mock test 30-03 & 01-04","Worksheet E, F, G, H","5-minute writing 4 — feedback on writing 3","Prompt: \"What would you like to add to your life goals?\""],[]),
+mk("upper","2026-03-18","09:50","lesson","Phrasal verbs — quiz practice",
+  ["Practice on copybook","Review subject-verb agreement (present simple)"],["baamboozle.com/game/3100718"]),
+mk("upper","2026-03-19","15:45","quiz","Quiz: phrasal verbs",
+  ["Check situation with MB's quiz","Inform pending students"],[]),
+mk("upper","2026-03-20","08:00","lesson","Reading booklet",
+  ["5-minute writing 5 — feedback on writing 4"],[]),
+mk("upper","2026-03-23","11:35","lesson","Review present simple & continuous",[],["Class 4_ Unit 1 Present Simple and Continuous"]),
+mk("upper","2026-03-25","09:50","lesson","Present tenses & Listening Part 1 practice",[],["Class 4_ Unit 1 Present Simple and Continuous"]),
+mk("upper","2026-05-04","11:35","lesson","Present perfect practice",[],["8th Grade Present Perfect.pdf"]),
+mk("upper","2026-05-06","09:50","lesson","Present perfect review — since/for",[],["Class 9_ Unit 1 Present Perfect"]),
+mk("upper","2026-05-07","15:45","lesson","Speaking Part 3 vocab & expressions",[],["Unit 2_Speaking Classes"]),
+mk("upper","2026-05-08","08:00","quiz","Quiz: present perfect",[],["8th Grade Quiz_Present Perfect.pdf"]),
+mk("upper","2026-05-11","11:35","lesson","Unit 2 Vocabulary",[],["Unit 2_Vocabulary","B1 Unit 2_Worksheet 1.docx"]),
+mk("upper","2026-05-13","09:50","lesson","Reading Part 3 practice",[],["Unit 2_Reading Part 3","B1 Unit 2_Worksheet 1.docx"]),
+mk("upper","2026-05-14","15:45","lesson","PET speaking component practice",[],["Unit 2_Speaking Classes"]),
+mk("upper","2026-05-15","08:00","holiday","Student's Day",[],[]),
+mk("upper","2026-05-18","11:35","lesson","Listening Part 3",[],["Unit 2_Listening Part 3"]),
+mk("upper","2026-05-20","09:50","lesson","Listening Part 3",[],["Unit 2_Listening Part 3"]),
+mk("upper","2026-05-21","15:45","holiday","Day off: Naval Glories Day",[],[]),
+mk("upper","2026-05-22","08:00","holiday","Day off",[],[]),
+mk("upper","2026-05-25","11:35","lesson","Vocab & grammar practice",["Reminder: speaking interview tomorrow"],[]),
+mk("upper","2026-05-26","09:50","interview","B1 Preliminary Interview",[],[]),
+mk("upper","2026-05-27","09:50","lesson","Vocab & grammar practice",[],["Unit 2_Vocab and Grammar Review"]),
+mk("upper","2026-05-28","15:45","lesson","Review: PET Listening & Reading Part 3 strategies",[],["Unit 2_Listening Part 3 B1 Review"]),
+mk("upper","2026-05-29","08:00","test","Test 2",
+  ["Reminder: vocab quiz next Fri June 5"],["Test 2 8vo B1.docx"],
+  ["Santiago Colvin","Alfonso Taborga"]),
+mk("upper","2026-06-01","11:35","lesson","Writing Part 2 — article structure",[],["Unit 2_Article"]),
+mk("upper","2026-06-03","09:50","lesson","Intro to PET Writing Part 2 (article)",[],[]),
+mk("upper","2026-06-04","15:45","lesson","Speaking — debate on AI and art creation",[],[]),
+mk("upper","2026-06-05","08:00","quiz","Vocabulary quiz + article writing",[],["Unit 2_Article"]),
+mk("upper","2026-06-08","11:35","lesson","End-of-term project intro — new vocabulary",["Project: problem & possible solution"],["Unit 2_ Inventions Project_B1.pptx"]),
+mk("upper","2026-06-10","09:50","mock","Mock Test II",[],[]),
+mk("upper","2026-06-11","15:45","lesson","Speaking — phones debate",[],["Phones_Debate_Slides.pptx"]),
+mk("upper","2026-06-12","08:00","lesson","Project: advantages/uses & tri-fold draft",[],["Unit 2_ Inventions Project_B1.pptx"]),
+mk("upper","2026-06-15","11:35","lesson","Project continues",[],[]),
+mk("upper","2026-06-17","09:50","lesson","Project submission",[],[]),
+mk("upper","2026-06-18","15:45","lesson","Speaking lesson",[],[]),
+mk("upper","2026-06-19","08:00","lesson","End-of-term activities",[],[])
+);
+SEED.push(...genUnplanned("upper",[["2026-07-13","11:35"],["2026-07-15","09:50"],
+["2026-07-20","11:35"],["2026-07-22","09:50"],["2026-07-23","15:25"],["2026-07-24","08:00"],
+["2026-07-27","11:35"],["2026-07-29","09:50"],["2026-07-30","15:25"],["2026-07-31","08:00"],
+["2026-08-03","11:35"],["2026-08-05","09:50"],["2026-08-06","15:25"],["2026-08-07","08:00"],
+["2026-08-10","11:35"],["2026-08-12","09:50"],["2026-08-13","15:25"],["2026-08-14","08:00"],
+["2026-08-17","11:35"],["2026-08-19","09:50"],["2026-08-20","15:25"],["2026-08-21","08:00"],
+["2026-08-24","11:35"],["2026-08-26","09:50"],["2026-08-27","15:25"],["2026-08-28","08:00"],
+["2026-08-31","11:35"]]));
+SEED.push(...genUnplanned("upper",[["2026-07-16","15:25"],["2026-07-17","08:00"]],"holiday"));
+
+// ---- I° GREEN ----
+SEED.push(
+mk("green","2026-05-08","12:30","lesson","PET Reading Part 3",["Challenge N°1 solved"],["PPT 7 - Reading pt.3","Worksheet 4"]),
+mk("green","2026-05-11","14:45","lesson","PET Reading Part 3 & vocabulary",["Challenge N°2 solved"],["PPT 7 - Reading pt.3","Worksheet 4"]),
+mk("green","2026-05-13","12:30","quiz","Vocabulary quiz + intro Listening Part 3",[],["PPT 8 - Listening pt.3"]),
+mk("green","2026-05-15","12:30","holiday","Student's Day",[],[]),
+mk("green","2026-05-18","14:45","lesson","PET Listening Part 3 practice",["Challenge N°3 solved"],[]),
+mk("green","2026-05-20","12:30","unplanned","",[],[]),
+mk("green","2026-05-22","12:30","holiday","Student's Day: Naval Glories Day",[],[]),
+mk("green","2026-05-25","14:45","lesson","Modal verbs — expressing attitudes",[],["PPT 9 - Modal verbs"]),
+mk("green","2026-05-27","12:30","mock","Mock Test 2",[],[]),
+mk("green","2026-05-29","12:30","quiz","Vocabulary quiz N°3",[],["PPT 9 - Modal verbs"]),
+mk("green","2026-06-01","14:45","lesson","Modal verbs practice",[],["PPT 9 - Modal verbs"]),
+mk("green","2026-06-03","12:30","lesson","Modal verbs review + quiz start",[],["PPT 9 - Modal verbs"]),
+mk("green","2026-06-05","12:30","lesson","Quiz delivery + Listening Part 3 practice",[],[]),
+mk("green","2026-06-08","14:45","lesson","PET Listening & Reading Part 3 practice",[],["Key Worksheet 6"]),
+mk("green","2026-06-10","12:30","lesson","Modal verbs & collocations",[],["Modals_Collocations_Review.pptx"]),
+mk("green","2026-06-12","12:30","test","Unit 2 Test",[],[]),
+mk("green","2026-06-15","14:45","lesson","PET Skills practice — Speaking & Writing",[],["PPT 10 - Speaking and Writing"]),
+mk("green","2026-06-17","12:30","lesson","PET Skills practice — Speaking & Writing",[],["PPT 10 - Speaking and Writing"]),
+mk("green","2026-06-19","12:30","lesson","End-of-term activities",[],[])
+);
+
+// --- I° Green term 2 extension (July–September). Recurring slots left unplanned to fill in. ---
+const GREEN_EXT = [];
+GREEN_EXT.push(...genUnplanned("green",[["2026-07-13","14:45"],["2026-07-15","12:30"],["2026-07-20","14:45"],["2026-07-22","12:30"],["2026-07-24","12:30"],["2026-07-27","14:45"],["2026-07-29","12:30"],["2026-07-31","12:30"],
+["2026-08-03","14:45"],["2026-08-05","12:30"],["2026-08-07","12:30"],["2026-08-10","14:45"],["2026-08-12","12:30"],["2026-08-14","12:30"],["2026-08-17","14:45"],["2026-08-19","12:30"],["2026-08-21","12:30"],["2026-08-24","14:45"],["2026-08-26","12:30"],["2026-08-28","12:30"],["2026-08-31","14:45"],
+["2026-09-02","12:30"],["2026-09-04","12:30"],["2026-09-07","14:45"],["2026-09-09","12:30"],["2026-09-11","12:30"],["2026-09-21","14:45"],["2026-09-23","12:30"],["2026-09-25","12:30"],["2026-09-28","14:45"],["2026-09-30","12:30"]]));
+GREEN_EXT.push(
+  mk("green","2026-07-17","12:30","holiday","Day off",[],[]),
+  mk("green","2026-09-14","14:45","recess","Fiestas Patrias recess",[],[]),
+  mk("green","2026-09-16","12:30","recess","Fiestas Patrias recess",[],[]),
+  mk("green","2026-09-18","12:30","recess","Fiestas Patrias recess",[],[])
+);
+SEED.push(...GREEN_EXT);
+
+// --- Term-2 extension for ALL levels through 11 Dec 2026 (recurring slots left unplanned) ---
+function buildTermExt(){
+  const patterns = {
+    blue:  {1:'13:50', 2:'14:45', 3:'08:00', 4:'09:50'}, // Mon Tue Wed Thu
+    upper: {1:'11:35', 3:'09:50', 4:'15:25', 5:'08:00'}, // Mon Wed Thu Fri
+    green: {1:'14:45', 3:'12:30', 5:'12:30'}             // Mon Wed Fri
+  };
+  const ranges = {
+    blue:  ['2026-10-01','2026-12-11'], // Sept already present
+    upper: ['2026-09-01','2026-12-11'], // Sept onward was missing
+    green: ['2026-10-01','2026-12-11']  // Sept already present
+  };
+  const holiday = {'2026-10-12':'Holiday — Encuentro de Dos Mundos', '2026-12-08':'Holiday — Immaculate Conception'};
+  const recess = new Set(['2026-09-14','2026-09-15','2026-09-16','2026-09-17','2026-09-18']); // Fiestas Patrias week
+  const pad=n=>String(n).padStart(2,'0');
+  const toYmd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const out=[];
+  Object.keys(patterns).forEach(cls=>{
+    const pat=patterns[cls]; const [s,e]=ranges[cls];
+    for(let d=new Date(s+'T00:00:00'); d<=new Date(e+'T00:00:00'); d.setDate(d.getDate()+1)){
+      const dow=d.getDay(); if(!(dow in pat)) continue;
+      const str=toYmd(d), t=pat[dow];
+      if(recess.has(str)) out.push(mk(cls,str,t,'recess','Fiestas Patrias recess',[],[]));
+      else if(holiday[str]) out.push(mk(cls,str,t,'holiday',holiday[str],[],[]));
+      else out.push(mk(cls,str,t,'unplanned','',[],[]));
+    }
+  });
+  return out;
+}
+const TERM_EXT = buildTermExt();
+SEED.push(...TERM_EXT);
+
+// --- Winter break markers (1-12 Jul 2026) so the gap reads as a break, not missing data ---
+function buildWinterBreak(){
+  const patterns = {
+    blue:  {1:'13:50', 2:'14:45', 3:'08:00', 4:'09:50'},
+    upper: {1:'11:35', 3:'09:50', 4:'15:25', 5:'08:00'},
+    green: {1:'14:45', 3:'12:30', 5:'12:30'}
+  };
+  const pad=n=>String(n).padStart(2,'0');
+  const toYmd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const out=[];
+  Object.keys(patterns).forEach(cls=>{
+    const pat=patterns[cls];
+    for(let d=new Date('2026-07-01T00:00:00'); d<=new Date('2026-07-12T00:00:00'); d.setDate(d.getDate()+1)){
+      const dow=d.getDay(); if(!(dow in pat)) continue;
+      out.push(mk(cls,toYmd(d),pat[dow],'recess','Winter break',[],[]));
+    }
+  });
+  return out;
+}
+const WINTER_BREAK = buildWinterBreak();
+SEED.push(...WINTER_BREAK);
+
+const CURRICULUM = {
+  blue: {label:"7° Blue", units:[
+    {name:"Unit 1", skills:"Reading part 2, Listening part 2", grammar:"—", vocab:"Family, numbers, telling the time", test:"Test 1.docx"},
+    {name:"Unit 2", skills:"Reading part 3, Listening part 4", grammar:"Present simple", vocab:"Hobbies", test:"Test 2.docx"},
+    {name:"Unit 3", skills:"Reading part 4, Listening part 2", grammar:"There is/are, a/an, some/any", vocab:"Home and house", test:"—"}
+  ], notes:["Without copybook/folder → email to parents","Tardiness allowed: 5 minutes without a late ticket","Bathroom breaks only if urgent and justified","Vocabulary/grammar quiz every Thursday","Planning meetings: every Tuesday, 11:35, Room 401"]},
+  upper: {label:"8° Upper", units:[
+    {name:"Unit 2", skills:"Reading part 3, Listening part 3", grammar:"Present perfect", vocab:"Verbs", test:"Test 2"}
+  ], notes:["Planning meetings: every Tuesday, 11:35, Room 401"]},
+  green: {label:"I° Green", units:[], notes:["Planning meetings: every Tuesday, 11:35, Room 401"]}
+};
+
+let entries = [];
+let editingId = null;
+const activeClasses = new Set(["blue","upper","green"]);
+let kindFilter = "all"; // "all" | "gaps" | "off" | "assess"
+let monthFilter = "all";
+
+function populateMonthFilter(){
+  const sel = document.getElementById('monthFilter');
+  const seen = new Set();
+  const opts = [];
+  entries.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{
+    const key = e.d.slice(0,7); // YYYY-MM
+    if(!seen.has(key)){
+      seen.add(key);
+      const dt = new Date(key+"-01T00:00:00");
+      opts.push({key, label: MONTHS[dt.getMonth()].slice(0,1)+MONTHS[dt.getMonth()].slice(1).toLowerCase()+" "+dt.getFullYear()});
+    }
+  });
+  sel.innerHTML = '<option value="all">All months</option>' + opts.map(o=>`<option value="${o.key}">${o.label}</option>`).join("");
+}
+
+// ---------- STORAGE: Google Sheets backend, with local cache fallback ----------
+const LS_URL_KEY = "sheetsApiUrl";
+const LS_CACHE_KEY = "lessons-log-cache";
+
+function getApiUrl(){ return (localStorage.getItem(LS_URL_KEY)||"").trim(); }
+function setApiUrlLocal(u){ localStorage.setItem(LS_URL_KEY, (u||"").trim()); }
+function readLocalCache(){
+  try{ const raw = localStorage.getItem(LS_CACHE_KEY); return raw ? JSON.parse(raw) : null; }
+  catch(e){ return null; }
+}
+function writeLocalCache(list){
+  try{ localStorage.setItem(LS_CACHE_KEY, JSON.stringify(list)); }catch(e){ /* storage full or disabled */ }
+}
+async function claudeStorageGet(){
+  if(typeof window.storage === "undefined") return null;
+  try{
+    const res = await window.storage.get('lessons-log', false);
+    return res && res.value ? JSON.parse(res.value) : null;
+  }catch(e){ return null; }
+}
+async function sheetsGetEntries(){
+  const url = getApiUrl();
+  if(!url) return null;
+  try{
+    const res = await fetch(url, {method:"GET"});
+    if(!res.ok) throw new Error("bad status "+res.status);
+    const data = await res.json();
+    return Array.isArray(data.entries) ? data.entries : [];
+  }catch(err){ console.error("Sheets read failed", err); return null; }
+}
+async function sheetsSetEntries(list){
+  const url = getApiUrl();
+  if(!url) return false;
+  try{
+    const res = await fetch(url, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"}, // avoids CORS preflight against Apps Script
+      body: JSON.stringify({entries:list})
+    });
+    return res.ok;
+  }catch(err){ console.error("Sheets write failed", err); return false; }
+}
+
+let syncStatus = "unconnected"; // unconnected | synced | offline
+
+async function loadData(){
+  const url = getApiUrl();
+  if(!url){
+    syncStatus = "unconnected";
+    const existingData = (await claudeStorageGet()) || readLocalCache();
+    entries = existingData || SEED;
+    if(!existingData) await persist();
+  }else{
+    const sheetEntries = await sheetsGetEntries();
+    if(sheetEntries === null){
+      syncStatus = "offline";
+      entries = readLocalCache() || SEED;
+    }else if(sheetEntries.length === 0){
+      // empty sheet: migrate whatever we already have (Claude storage first, else local cache, else seed)
+      const claudeData = await claudeStorageGet();
+      const cache = readLocalCache();
+      entries = claudeData || cache || SEED;
+      await sheetsSetEntries(entries);
+      writeLocalCache(entries);
+      syncStatus = "synced";
+    }else{
+      entries = sheetEntries;
+      writeLocalCache(entries);
+      syncStatus = "synced";
+    }
+  }
+  // migration: merge any seed extensions not yet present (adds only, never overwrites your edits)
+  {
+    const existing = new Set(entries.map(e=>e.c+'|'+e.d+'|'+e.t));
+    let added=false;
+    [...GREEN_EXT, ...TERM_EXT, ...WINTER_BREAK].forEach(e=>{
+      const k=e.c+'|'+e.d+'|'+e.t;
+      if(!existing.has(k)){ entries.push({...e}); existing.add(k); added=true; }
+    });
+    if(added) await persist();
+  }
+  populateMonthFilter();
+  updatePendingBadge();
+  updateSyncBadge();
+  renderActive();
+}
+async function persist(){
+  writeLocalCache(entries); // always save locally first — fast and safe even if offline
+  const url = getApiUrl();
+  if(url){
+    const ok = await sheetsSetEntries(entries);
+    syncStatus = ok ? "synced" : "offline";
+  }else if(typeof window.storage !== "undefined"){
+    try{ await window.storage.set('lessons-log', JSON.stringify(entries), false); }
+    catch(e){ console.error("save failed", e); }
+  }
+  updateSyncBadge();
+}
+function updateSyncBadge(){
+  const b = document.getElementById('syncBadge');
+  if(!b) return;
+  const map = {
+    synced: {t:"● Synced to Sheets", c:"var(--green)"},
+    offline: {t:"● Offline — saved locally", c:"var(--gold)"},
+    unconnected: {t:"○ Not connected", c:"var(--chalk-dim)"}
+  };
+  const s = map[syncStatus];
+  b.textContent = s.t;
+  b.style.color = s.c;
+}
+
+const DOW = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+
+function render(){
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  let list = entries.filter(e=>activeClasses.has(e.c));
+  if(kindFilter==="gaps") list = list.filter(e=>e.k==="unplanned");
+  else if(kindFilter==="off") list = list.filter(e=>["holiday","recess","cancelled"].includes(e.k));
+  else if(kindFilter==="assess") list = list.filter(e=>["test","mock","interview"].includes(e.k));
+  if(monthFilter!=="all") list = list.filter(e=>e.d.slice(0,7)===monthFilter);
+  if(q){
+    list = list.filter(e=>{
+      const hay = [e.a, ...(e.n||[]), ...(e.m||[])].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  list.sort((a,b)=> (a.d+a.t).localeCompare(b.d+b.t));
+
+  const gaps = entries.filter(e=>activeClasses.has(e.c) && e.k==="unplanned").length;
+  const gapBar = document.getElementById('gapBar');
+  if(gaps>0){ gapBar.style.display='flex'; document.getElementById('gapCount').textContent=gaps; }
+  else gapBar.style.display='none';
+
+  const root = document.getElementById('timeline');
+  root.innerHTML = "";
+  if(list.length===0){
+    root.innerHTML = '<div class="empty-state">Nothing here. Try different filters, or add an entry.</div>';
+    return;
+  }
+  let curMonth = "";
+  let curDay = "";
+  let dayWrap = null;
+  list.forEach(e=>{
+    const dt = new Date(e.d+"T00:00:00");
+    const monthKey = MONTHS[dt.getMonth()]+" "+dt.getFullYear();
+    if(monthKey!==curMonth){
+      curMonth = monthKey;
+      const h = document.createElement('div');
+      h.className = "month"; h.textContent = curMonth;
+      root.appendChild(h);
+      curDay = "";
+    }
+    if(e.d!==curDay){
+      curDay = e.d;
+      const row = document.createElement('div');
+      row.className = "day-row";
+      row.innerHTML = `<div class="day-badge"><div class="num">${dt.getDate()}</div><div class="dow">${DOW[dt.getDay()]}</div></div>`;
+      dayWrap = document.createElement('div');
+      dayWrap.className = "entries";
+      row.appendChild(dayWrap);
+      root.appendChild(row);
+    }
+    dayWrap.appendChild(buildCard(e));
+  });
+}
+
+function buildCard(e){
+  const meta = CLASS_META[e.c];
+  const card = document.createElement('div');
+  card.className = `card ${meta.color}` + (e.k==="unplanned" ? " unplanned" : "");
+  const stamp = STAMP_KINDS.includes(e.k) ? `<div class="stamp">${KIND_LABEL[e.k]}</div>` : "";
+  const notesHtml = (e.n && e.n.length) ? `<div class="card-notes">${e.n.map(x=>"• "+esc(x)).join("<br>")}</div>` : "";
+  const matsHtml = (e.m && e.m.length) ? `<div class="card-mats">${e.m.map(esc).join(" · ")}</div>` : "";
+  const aimHtml = e.a ? esc(e.a) : (e.k==="unplanned" ? "Not planned yet" : KIND_LABEL[e.k]||"");
+  card.innerHTML = `
+    ${stamp}
+    <div class="card-top">
+      <span class="card-class">${meta.label}${e.k!=="lesson"&&e.k!=="unplanned"?" · "+KIND_LABEL[e.k]:""}</span>
+      <span class="card-time">${e.t||""}</span>
+    </div>
+    <div class="card-aim ${!e.a?'empty':''}">${aimHtml}</div>
+    ${notesHtml}
+    ${matsHtml}
+  `;
+  card.addEventListener('click', ()=>openModal(e.id));
+  return card;
+}
+function esc(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function openModal(id, presetDate){
+  editingId = id || null;
+  const e = id ? entries.find(x=>x.id===id) : null;
+  document.getElementById('modalTitle').textContent = e ? "Edit entry" : "Add entry";
+  document.getElementById('f_cls').value = e ? e.c : (activeClasses.values().next().value || "blue");
+  document.getElementById('f_date').value = e ? e.d : (presetDate || new Date().toISOString().slice(0,10));
+  document.getElementById('f_time').value = e ? e.t : "";
+  document.getElementById('f_kind').value = e ? e.k : "lesson";
+  document.getElementById('f_aim').value = e ? e.a : "";
+  document.getElementById('f_notes').value = e && e.n ? e.n.join("\n") : "";
+  document.getElementById('f_mats').value = e && e.m ? e.m.join(", ") : "";
+  document.getElementById('f_pend').value = e && e.p ? e.p.map(x=>typeof x==='string'?x:x.name).join(", ") : "";
+  document.getElementById('deleteBtn').style.display = e ? "inline-block" : "none";
+  document.getElementById('overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); editingId=null; }
+
+async function saveEntry(){
+  const c = document.getElementById('f_cls').value;
+  const d = document.getElementById('f_date').value;
+  const t = document.getElementById('f_time').value;
+  let k = document.getElementById('f_kind').value;
+  const a = document.getElementById('f_aim').value.trim();
+  const n = document.getElementById('f_notes').value.split("\n").map(s=>s.trim()).filter(Boolean);
+  const m = document.getElementById('f_mats').value.split(",").map(s=>s.trim()).filter(Boolean);
+  const pendNames = document.getElementById('f_pend').value.split(",").map(s=>s.trim()).filter(Boolean);
+  if(!d){ alert("Please pick a date."); return; }
+  if(k==="unplanned" && a) k="lesson";
+  if(editingId){
+    const idx = entries.findIndex(x=>x.id===editingId);
+    if(idx>-1){
+      // preserve done-state for names that still exist
+      const prev = normPending(entries[idx].p);
+      const p = pendNames.map(nm=>{
+        const found = prev.find(x=>x.name===nm);
+        return found ? {name:nm, done:found.done} : {name:nm, done:false};
+      });
+      entries[idx] = {...entries[idx], c,d,t,k,a,n,m,p};
+    }
+  }else{
+    const p = pendNames.map(nm=>({name:nm, done:false}));
+    entries.push({id: d+"_"+t+"_"+c+"_"+Math.random().toString(36).slice(2,7), c,d,t,k,a,n,m,p});
+  }
+  await persist();
+  const keep = monthFilter;
+  populateMonthFilter();
+  document.getElementById('monthFilter').value = keep;
+  if(document.getElementById('monthFilter').value !== keep) monthFilter = "all";
+  closeModal();
+  updatePendingBadge();
+  renderActive();
+}
+let lastDeleted = null;
+let lastDeletedIdx = null;
+async function deleteEntry(){
+  if(!editingId) return;
+  const idx = entries.findIndex(x=>x.id===editingId);
+  if(idx>-1){ lastDeleted = entries[idx]; lastDeletedIdx = idx; }
+  entries = entries.filter(x=>x.id!==editingId);
+  await persist();
+  closeModal();
+  updatePendingBadge();
+  renderActive();
+  showUndoToast();
+}
+function showUndoToast(){
+  let t = document.getElementById('undoToast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'undoToast';
+    t.style.cssText = 'position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#20351f;color:#eef3ea;font-family:IBM Plex Mono,monospace;font-size:12.5px;padding:11px 18px;border-radius:24px;display:flex;gap:14px;align-items:center;z-index:80;box-shadow:0 4px 18px rgba(0,0,0,0.35);';
+    document.body.appendChild(t);
+  }
+  t.innerHTML = `<span>Entry deleted.</span><button id="undoBtn" style="background:none;border:none;color:#d9b34a;font-family:inherit;font-size:inherit;font-weight:600;cursor:pointer;">Undo</button>`;
+  t.style.display='flex';
+  document.getElementById('undoBtn').addEventListener('click', undoDelete);
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.display='none'; lastDeleted=null; }, 6000);
+}
+async function undoDelete(){
+  if(!lastDeleted) return;
+  const insertAt = Math.min(lastDeletedIdx, entries.length);
+  entries.splice(insertAt, 0, lastDeleted);
+  lastDeleted = null;
+  await persist();
+  const t = document.getElementById('undoToast');
+  if(t) t.style.display='none';
+  updatePendingBadge();
+  populateMonthFilter();
+  renderActive();
+}
+
+// ---------- EXPORT / BACKUP ----------
+function exportData(){
+  const rows = entries.slice().sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).map(e=>({
+    class: CLASS_META[e.c] ? CLASS_META[e.c].label : e.c,
+    date: e.d,
+    time: e.t,
+    type: KIND_LABEL[e.k] || e.k,
+    aim: e.a,
+    notes: (e.n||[]).join(" | "),
+    materials: (e.m||[]).join(", "),
+    pending_students: normPending(e.p).map(x=>x.name+(x.done?" (done)":"")).join(", ")
+  }));
+  const headers = ["class","date","time","type","aim","notes","materials","pending_students"];
+  const csvEsc = v => { const s=String(v==null?"":v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+  const csv = [headers.join(",")].concat(rows.map(r=>headers.map(h=>csvEsc(r[h])).join(","))).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url; a.download = `lesson_log_backup_${stamp}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+document.getElementById('exportBtn').addEventListener('click', exportData);
+
+function renderCurriculum(){
+  const body = document.getElementById('curricBody');
+  body.innerHTML = Object.entries(CURRICULUM).map(([key,c])=>{
+    const meta = CLASS_META[key];
+    const unitsHtml = c.units.map(u=>`<div class="unit"><b>${u.name}</b><br>Skills: ${u.skills}<br>Grammar: ${u.grammar}<br>Vocab: ${u.vocab}${u.test!=="—"?"<br>Test file: "+u.test:""}</div>`).join("");
+    const notesHtml = `<div class="unit"><b>${meta.label} — notes</b><br>${c.notes.join("<br>")}</div>`;
+    return `<div style="margin-bottom:18px;"><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--chalk-dim);margin-bottom:6px;">${meta.label.toUpperCase()}</div>${unitsHtml}${notesHtml}</div>`;
+  }).join("");
+}
+
+// ---------- shared helpers ----------
+function normPending(p){
+  if(!p) return [];
+  return p.map(x=> typeof x==='string' ? {name:x, done:false} : {name:x.name, done:!!x.done});
+}
+function fmtDate(d){
+  const dt = new Date(d+"T00:00:00");
+  return dt.getDate()+" "+MONTHS[dt.getMonth()].slice(0,3).charAt(0)+MONTHS[dt.getMonth()].slice(1,3).toLowerCase();
+}
+function relDays(d){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dt = new Date(d+"T00:00:00");
+  const diff = Math.round((dt-today)/86400000);
+  if(diff===0) return "today";
+  if(diff===1) return "tomorrow";
+  if(diff>1) return "in "+diff+" days";
+  if(diff===-1) return "yesterday";
+  return Math.abs(diff)+" days ago";
+}
+function isPast(d){
+  const today = new Date(); today.setHours(0,0,0,0);
+  return new Date(d+"T00:00:00") < today;
+}
+
+// ---------- view switching ----------
+let activeView = "dashboard";
+let weekOffset = 0;
+function switchView(v){
+  activeView = v;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===v));
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active', el.id==="view-"+v));
+  renderActive();
+}
+function renderActive(){
+  if(activeView==="dashboard") renderDashboard();
+  else if(activeView==="timeline") render();
+  else if(activeView==="pending") renderPending();
+  else if(activeView==="materials") renderMaterials();
+  else if(activeView==="keydates") renderKeyDates();
+  else if(activeView==="progress") renderProgress();
+}
+function updatePendingBadge(){
+  let count = 0;
+  entries.forEach(e=>{ normPending(e.p).forEach(x=>{ if(!x.done) count++; }); });
+  const b = document.getElementById('pendBadge');
+  b.textContent = count;
+  b.classList.toggle('zero', count===0);
+}
+
+// ---------- DASHBOARD ----------
+function mondayOf(date){
+  const d = new Date(date); d.setHours(0,0,0,0);
+  const shift = (d.getDay()+6)%7; // Mon=0
+  d.setDate(d.getDate()-shift);
+  return d;
+}
+function ymd(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function renderDashboard(){
+  const root = document.getElementById('view-dashboard');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayStr = ymd(today);
+  const weekStart = mondayOf(today);
+  weekStart.setDate(weekStart.getDate()+weekOffset*7);
+  const weekDays = [];
+  for(let i=0;i<7;i++){ const d=new Date(weekStart); d.setDate(d.getDate()+i); weekDays.push(d); }
+  const weekEnd = weekDays[6];
+  const FULLDOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+  // ----- header -----
+  const wkLabel = `${weekStart.getDate()} ${MONTHS[weekStart.getMonth()].slice(0,3).charAt(0)+MONTHS[weekStart.getMonth()].slice(1,3).toLowerCase()} – ${weekEnd.getDate()} ${MONTHS[weekEnd.getMonth()].slice(0,3).charAt(0)+MONTHS[weekEnd.getMonth()].slice(1,3).toLowerCase()}`;
+  let html = `
+    <div class="dash-head">
+      <div class="dash-today">
+        <div class="big">${FULLDOW[today.getDay()]}, ${today.getDate()} ${MONTHS[today.getMonth()].charAt(0)+MONTHS[today.getMonth()].slice(1).toLowerCase()}</div>
+        <div class="small">${weekOffset===0?"This week":(weekOffset<0?Math.abs(weekOffset)+" week"+(weekOffset<-1?"s":"")+" ago":"in "+weekOffset+" week"+(weekOffset>1?"s":""))}</div>
+      </div>
+      <div class="week-nav">
+        <button id="wkPrev" aria-label="Previous week">‹</button>
+        <span class="wk-label">${wkLabel}</span>
+        <button id="wkNext" aria-label="Next week">›</button>
+        ${weekOffset!==0?'<button id="wkToday" style="width:auto;padding:0 10px;">today</button>':''}
+      </div>
+    </div>`;
+
+  // ----- stats -----
+  const pendCount = entries.reduce((a,e)=>a+normPending(e.p).filter(x=>!x.done).length,0);
+  const assess = entries.filter(e=>["test","mock","interview"].includes(e.k) && e.d>=todayStr)
+    .sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  const nextA = assess[0];
+  const curMonthKey = todayStr.slice(0,7);
+  const monthGaps = entries.filter(e=>e.k==="unplanned" && e.d.slice(0,7)===curMonthKey).length;
+  const monthLessons = entries.filter(e=>e.d.slice(0,7)===curMonthKey).length;
+
+  html += '<div class="stat-row">';
+  html += `<div class="stat ${pendCount>0?'warn':'ok'} clickable" data-go="pending">
+    <div class="n">${pendCount}</div><div class="l">Make-ups outstanding</div>
+    <div class="sub">${pendCount>0?'students still owe an assessment':'all caught up'}</div></div>`;
+  if(nextA){
+    const meta = CLASS_META[nextA.c];
+    html += `<div class="stat soon clickable" data-go="keydates">
+      <div class="n sm">${fmtDate(nextA.d)}</div><div class="l">Next assessment · ${relDays(nextA.d)}</div>
+      <div class="sub">${meta.label} — ${esc(KIND_LABEL[nextA.k])}${nextA.a?": "+esc(nextA.a):""}</div></div>`;
+  }else{
+    html += `<div class="stat ok"><div class="n sm">—</div><div class="l">Next assessment</div><div class="sub">none scheduled ahead</div></div>`;
+  }
+  html += `<div class="stat ${monthGaps>0?'warn':'ok'} clickable" data-go="timeline-gaps">
+    <div class="n">${monthGaps}</div><div class="l">Gaps this month</div>
+    <div class="sub">${MONTHS[today.getMonth()].charAt(0)+MONTHS[today.getMonth()].slice(1).toLowerCase()} · ${monthLessons} lessons logged</div></div>`;
+  html += '</div>';
+
+  // ----- this-week planning nudge -----
+  const weekStrs = weekDays.map(ymd);
+  const weekUnplanned = entries.filter(e=>weekStrs.includes(e.d) && e.k==="unplanned").length;
+  if(weekUnplanned>0){
+    html += `<div class="nudge"><b>${weekUnplanned} lesson${weekUnplanned>1?'s':''} ${weekOffset===0?'this week':'that week'} still need a plan.</b> They're marked below — tap one to fill it in.</div>`;
+  }
+
+  // ----- week grid -----
+  html += '<div class="dash-section-title">The week</div>';
+  const DOW = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+  weekDays.forEach(d=>{
+    const ds = ymd(d);
+    const dayEntries = entries.filter(e=>e.d===ds).sort((a,b)=>(a.t||"").localeCompare(b.t||""));
+    const isWeekend = d.getDay()===0 || d.getDay()===6;
+    if(isWeekend && dayEntries.length===0) return; // skip empty weekends
+    const isToday = ds===todayStr;
+    let cards;
+    if(dayEntries.length===0){
+      cards = `<div class="wd-cards"><div class="wd-add" data-adddate="${ds}">+ Nothing logged — add a lesson</div></div>`;
+    }else{
+      cards = '<div class="wd-cards">'+dayEntries.map(e=>{
+        const meta = CLASS_META[e.c];
+        const stamp = ["test","mock","interview"].includes(e.k) ? `<span class="mk">${KIND_LABEL[e.k]}</span>` : "";
+        const aim = e.a ? esc(e.a) : (e.k==="unplanned" ? "Needs a plan" : KIND_LABEL[e.k]);
+        return `<div class="mini ${meta.color} ${e.k==="unplanned"?"unplanned":""}" data-eid="${e.id}">
+          <span class="mt">${e.t||"—"}</span><span class="ma">${meta.label} · ${aim}</span>${stamp}</div>`;
+      }).join("")+`<div class="wd-add" data-adddate="${ds}">+ Add another</div></div>`;
+    }
+    html += `<div class="week-day ${isToday?'today':''} ${dayEntries.length===0?'empty':''}">
+      <div class="wd-badge"><div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${isToday?'<div class="todaydot"></div>':''}</div>
+      ${cards}
+    </div>`;
+  });
+
+  root.innerHTML = html;
+
+  // wire interactions
+  root.querySelector('#wkPrev').addEventListener('click', ()=>{ weekOffset--; renderDashboard(); });
+  root.querySelector('#wkNext').addEventListener('click', ()=>{ weekOffset++; renderDashboard(); });
+  const wkToday = root.querySelector('#wkToday');
+  if(wkToday) wkToday.addEventListener('click', ()=>{ weekOffset=0; renderDashboard(); });
+  root.querySelectorAll('.mini').forEach(m=> m.addEventListener('click', ()=>openModal(m.dataset.eid)));
+  root.querySelectorAll('.wd-add').forEach(a=> a.addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    openModal(null, a.dataset.adddate);
+  }));
+  root.querySelectorAll('.stat.clickable').forEach(s=> s.addEventListener('click', ()=>{
+    const go = s.dataset.go;
+    if(go==="timeline-gaps"){
+      switchView("timeline");
+      kindFilter = "gaps";
+      document.getElementById('gapsChip').classList.add('active');
+      monthFilter = curMonthKey;
+      const mf = document.getElementById('monthFilter');
+      mf.value = curMonthKey;
+      if(mf.value!==curMonthKey){ monthFilter="all"; mf.value="all"; }
+      render();
+    }else{
+      switchView(go);
+    }
+  }));
+}
+
+// ---------- PENDING / MAKE-UPS ----------
+function renderPending(){
+  const root = document.getElementById('view-pending');
+  const withPending = entries
+    .map(e=>({e, list:normPending(e.p)}))
+    .filter(o=>o.list.length>0)
+    .sort((a,b)=>(a.e.d).localeCompare(b.e.d));
+
+  if(withPending.length===0){
+    root.innerHTML = '<div class="empty-state">No make-ups outstanding. Add pending students on any test or quiz, and they\'ll gather here.</div>';
+    return;
+  }
+  // group by class
+  const byClass = {blue:[], upper:[], green:[]};
+  withPending.forEach(o=> byClass[o.e.c].push(o));
+  let html = "";
+  Object.entries(byClass).forEach(([cls, arr])=>{
+    if(arr.length===0) return;
+    const meta = CLASS_META[cls];
+    const items = arr.map(o=> o.list.map((stu,i)=>`
+      <div class="pending-item">
+        <div class="pending-check ${stu.done?'done':''}" data-eid="${o.e.id}" data-idx="${i}">${stu.done?'✓':''}</div>
+        <div class="pending-body">
+          <div class="pending-name ${stu.done?'done':''}">${esc(stu.name)}</div>
+          <div class="pending-meta">${esc(o.e.a||KIND_LABEL[o.e.k])} · ${fmtDate(o.e.d)}</div>
+        </div>
+      </div>`).join("")).join("");
+    html += `<div class="panel"><h3><span class="tick ${meta.color}"></span>${meta.label}</h3>${items}</div>`;
+  });
+  root.innerHTML = html;
+  root.querySelectorAll('.pending-check').forEach(chk=>{
+    chk.addEventListener('click', ()=>togglePending(chk.dataset.eid, +chk.dataset.idx));
+  });
+}
+async function togglePending(eid, idx){
+  const e = entries.find(x=>x.id===eid);
+  if(!e) return;
+  e.p = normPending(e.p);
+  if(e.p[idx]) e.p[idx].done = !e.p[idx].done;
+  await persist();
+  renderPending();
+  updatePendingBadge();
+}
+
+// ---------- MATERIALS INDEX ----------
+function renderMaterials(){
+  const root = document.getElementById('view-materials');
+  const byClass = {blue:{}, upper:{}, green:{}};
+  entries.forEach(e=>{
+    (e.m||[]).forEach(mat=>{
+      const key = mat.trim();
+      if(!key) return;
+      if(!byClass[e.c][key]) byClass[e.c][key] = [];
+      byClass[e.c][key].push(e.d);
+    });
+  });
+  let html = '<div class="nudge" style="border-style:solid;border-color:var(--rule);background:rgba(0,0,0,0.15);color:var(--chalk-dim);">Every worksheet, PPT, and link you\'ve logged, deduplicated per class. The count shows how many lessons reused it — a quick way to find what you already made for a topic.</div>';
+  let any = false;
+  Object.entries(byClass).forEach(([cls, mats])=>{
+    const names = Object.keys(mats).sort((a,b)=>a.localeCompare(b));
+    if(names.length===0) return;
+    any = true;
+    const meta = CLASS_META[cls];
+    const rows = names.map(nm=>{
+      const dates = mats[nm].sort();
+      const uses = dates.length;
+      const usesLabel = uses===1 ? fmtDate(dates[0]) : uses+"× · from "+fmtDate(dates[0]);
+      return `<div class="mat-row"><span class="mat-name">${esc(nm)}</span><span class="mat-uses">${usesLabel}</span></div>`;
+    }).join("");
+    html += `<div class="panel"><h3><span class="tick ${meta.color}"></span>${meta.label} · ${names.length} resources</h3>${rows}</div>`;
+  });
+  if(!any) html += '<div class="empty-state">No materials logged yet.</div>';
+  root.innerHTML = html;
+}
+
+// ---------- KEY DATES ----------
+function renderKeyDates(){
+  const root = document.getElementById('view-keydates');
+  const kinds = ["test","mock","interview"];
+  const dates = entries.filter(e=>kinds.includes(e.k)).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  if(dates.length===0){ root.innerHTML='<div class="empty-state">No assessments logged.</div>'; return; }
+
+  const upcoming = dates.filter(e=>!isPast(e.d));
+  const past = dates.filter(e=>isPast(e.d));
+
+  const rowHtml = e=>{
+    const meta = CLASS_META[e.c];
+    const past = isPast(e.d);
+    return `<div class="kd-row ${past?'kd-past':''}">
+      <div class="kd-date">${fmtDate(e.d)}<span class="rel">${e.t?e.t+" · ":""}${relDays(e.d)}</span></div>
+      <div class="kd-what"><span class="k">${KIND_LABEL[e.k]}</span><span style="display:inline-flex;align-items:center;gap:6px;"><span class="tick ${meta.color}" style="width:8px;height:8px;border-radius:2px;display:inline-block;"></span>${meta.label} — ${esc(e.a||"")}</span></div>
+    </div>`;
+  };
+  let html = '<div class="nudge" style="border-style:solid;border-color:var(--rule);background:rgba(0,0,0,0.15);color:var(--chalk-dim);">Auto-derived from every test, mock, and interview in the timeline — one source of truth, so it can\'t drift out of sync with your daily log.</div>';
+  if(upcoming.length) html += `<div class="panel"><h3>Upcoming</h3>${upcoming.map(rowHtml).join("")}</div>`;
+  if(past.length) html += `<div class="panel"><h3>Already sat</h3>${past.map(rowHtml).join("")}</div>`;
+  root.innerHTML = html;
+}
+
+// ---------- PROGRESS ----------
+function renderProgress(){
+  const root = document.getElementById('view-progress');
+  let html = "";
+
+  // Thursday-quiz nudge for 7° Blue (guideline: vocab/grammar quiz every Thursday)
+  const blueThursdays = {};
+  entries.filter(e=>e.c==="blue").forEach(e=>{
+    const dt = new Date(e.d+"T00:00:00");
+    if(dt.getDay()===4){ // Thursday
+      if(!blueThursdays[e.d]) blueThursdays[e.d] = {hasQuiz:false};
+      if(e.k==="quiz"||e.k==="test") blueThursdays[e.d].hasQuiz = true;
+    }
+  });
+  const missingThu = Object.keys(blueThursdays).filter(d=>!blueThursdays[d].hasQuiz && !isPast(d)).sort();
+  const missingThuPast = Object.keys(blueThursdays).filter(d=>!blueThursdays[d].hasQuiz && isPast(d)).sort();
+  if(missingThu.length || missingThuPast.length){
+    const upList = missingThu.slice(0,4).map(fmtDate).join(", ");
+    html += `<div class="nudge"><b>7° Blue — Thursday quiz check.</b> Your guidelines set a vocab/grammar quiz every Thursday.`
+      + (missingThu.length ? ` No quiz is logged yet for: ${upList}${missingThu.length>4?" …":""}.` : "")
+      + (missingThuPast.length ? ` (${missingThuPast.length} past Thursday${missingThuPast.length>1?"s":""} also have none logged.)` : "")
+      + `</div>`;
+  }
+
+  // Planning progress per class
+  html += '<div class="panel"><h3>Planning coverage</h3>';
+  ["blue","upper","green"].forEach(cls=>{
+    const meta = CLASS_META[cls];
+    const clsEntries = entries.filter(e=>e.c===cls);
+    const total = clsEntries.length;
+    const unplanned = clsEntries.filter(e=>e.k==="unplanned").length;
+    const planned = total - unplanned;
+    const pct = total ? Math.round(planned/total*100) : 0;
+    html += `<div class="prog-bar-wrap">
+      <div class="prog-label"><span>${meta.label}</span><span>${planned}/${total} planned${unplanned?` · ${unplanned} gaps`:""}</span></div>
+      <div class="prog-track"><div class="prog-fill ${meta.color}" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Skill coverage — scan aims/notes for PET/KET skill mentions
+  const skills = [
+    {label:"Reading Part 1", re:/reading part 1/i},
+    {label:"Reading Part 2", re:/reading part 2/i},
+    {label:"Reading Part 3", re:/reading part 3/i},
+    {label:"Reading Part 4", re:/reading part 4/i},
+    {label:"Listening Part 1", re:/listening part 1/i},
+    {label:"Listening Part 2", re:/listening part 2/i},
+    {label:"Listening Part 3", re:/listening part 3/i},
+    {label:"Listening Part 4", re:/listening part 4/i},
+    {label:"Speaking", re:/speaking/i},
+    {label:"Writing", re:/writing|article/i}
+  ];
+  html += '<div class="panel"><h3>Skill practice logged</h3>';
+  html += '<div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:var(--chalk-dim);margin-bottom:8px;">Times each exam skill appears across all lessons — spot what\'s under-practised before filling upcoming gaps.</div>';
+  skills.forEach(s=>{
+    const count = entries.filter(e=>{
+      const hay = (e.a||"")+" "+(e.n||[]).join(" ");
+      return s.re.test(hay);
+    }).length;
+    if(count>0) html += `<div class="cov-item"><span>${s.label}</span><b>${count}</b></div>`;
+  });
+  html += '</div>';
+
+  root.innerHTML = html;
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>switchView(tab.dataset.view));
+});
+
+document.querySelectorAll('.chip[data-cls]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    const cls = chip.dataset.cls;
+    if(activeClasses.has(cls)){ activeClasses.delete(cls); chip.classList.remove('active'); }
+    else{ activeClasses.add(cls); chip.classList.add('active'); }
+    render();
+  });
+});
+function setKindFilter(v){
+  kindFilter = (kindFilter===v) ? "all" : v;
+  ["gapsChip","offChip","assessChip"].forEach(id=>{
+    const chip = document.getElementById(id);
+    chip.classList.toggle('active', chip.dataset.kind===kindFilter);
+  });
+  render();
+}
+document.getElementById('gapsChip').addEventListener('click', ()=>setKindFilter("gaps"));
+document.getElementById('offChip').addEventListener('click', ()=>setKindFilter("off"));
+document.getElementById('assessChip').addEventListener('click', ()=>setKindFilter("assess"));
+document.getElementById('gapBar').addEventListener('click', ()=>{
+  kindFilter = "gaps";
+  document.getElementById('gapsChip').classList.add('active');
+  document.getElementById('offChip').classList.remove('active');
+  document.getElementById('assessChip').classList.remove('active');
+  render();
+});
+document.getElementById('searchBox').addEventListener('input', render);
+document.getElementById('monthFilter').addEventListener('change', function(){
+  monthFilter = this.value;
+  render();
+});
+document.getElementById('addBtn').addEventListener('click', ()=>openModal(null));
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('saveBtn').addEventListener('click', saveEntry);
+document.getElementById('deleteBtn').addEventListener('click', deleteEntry);
+document.getElementById('overlay').addEventListener('click', (e)=>{ if(e.target.id==='overlay') closeModal(); });
+
+// ---------- GOOGLE SHEETS SETTINGS MODAL ----------
+const APPS_SCRIPT_CODE = `// Lesson Log — Google Sheets backend
+// Paste this entire file into Extensions > Apps Script (replacing any starter code),
+// then Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone.
+
+const SHEET_NAME = 'Lessons';
+const HEADERS = ['id','c','d','t','k','a','n','m','p'];
+
+function doGet(e) {
+  const sheet = getSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return respond({ entries: [] });
+  const rows = data.slice(1);
+  const entries = rows
+    .filter(function(r){ return r[0]; })
+    .map(function(r){
+      return {
+        id: r[0], c: r[1], d: r[2], t: r[3], k: r[4], a: r[5],
+        n: safeParse(r[6], []), m: safeParse(r[7], []), p: safeParse(r[8], [])
+      };
+    });
+  return respond({ entries: entries });
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const entries = body.entries || [];
+  const sheet = getSheet();
+  sheet.clearContents();
+  sheet.appendRow(HEADERS);
+  const rows = entries.map(function(x){
+    return [x.id, x.c, x.d, x.t, x.k, x.a,
+      JSON.stringify(x.n || []), JSON.stringify(x.m || []), JSON.stringify(x.p || [])];
+  });
+  if (rows.length) sheet.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+  return respond({ ok: true, count: rows.length });
+}
+
+function safeParse(s, fallback) {
+  try { return s ? JSON.parse(s) : fallback; } catch (err) { return fallback; }
+}
+function respond(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) { sheet = ss.insertSheet(SHEET_NAME); sheet.appendRow(HEADERS); }
+  return sheet;
+}
+`;
+
+function openSettings(){
+  document.getElementById('appsScriptCode').value = APPS_SCRIPT_CODE;
+  document.getElementById('apiUrlInput').value = getApiUrl();
+  document.getElementById('disconnectBtn').style.display = getApiUrl() ? "inline-block" : "none";
+  setSettingsStatus("");
+  document.getElementById('settingsOverlay').classList.add('show');
+}
+function closeSettings(){ document.getElementById('settingsOverlay').classList.remove('show'); }
+function setSettingsStatus(msg, color){
+  const el = document.getElementById('settingsStatus');
+  el.textContent = msg;
+  el.style.color = color || "#5c5c5c";
+}
+async function saveSettings(){
+  const url = document.getElementById('apiUrlInput').value.trim();
+  if(!url){ setSettingsStatus("Paste your Web app URL first.", "#a33"); return; }
+  setSettingsStatus("Connecting…");
+  setApiUrlLocal(url);
+  const sheetEntries = await sheetsGetEntries();
+  if(sheetEntries === null){
+    setSettingsStatus("Could not reach that URL. Check it was deployed with access set to \"Anyone\".", "#a33");
+    return;
+  }
+  if(sheetEntries.length === 0){
+    await sheetsSetEntries(entries); // push everything currently loaded, so nothing is lost
+    setSettingsStatus("Connected — your existing log was uploaded to the Sheet.", "#2f6b2f");
+  }else{
+    entries = sheetEntries;
+    writeLocalCache(entries);
+    setSettingsStatus("Connected — loaded your log from the Sheet.", "#2f6b2f");
+  }
+  syncStatus = "synced";
+  updateSyncBadge();
+  populateMonthFilter();
+  updatePendingBadge();
+  renderActive();
+  document.getElementById('disconnectBtn').style.display = "inline-block";
+}
+function disconnectSheets(){
+  localStorage.removeItem(LS_URL_KEY);
+  syncStatus = "unconnected";
+  updateSyncBadge();
+  document.getElementById('apiUrlInput').value = "";
+  document.getElementById('disconnectBtn').style.display = "none";
+  setSettingsStatus("Disconnected. Your data stays saved locally on this device.", "#5c5c5c");
+}
+document.getElementById('settingsBtn').addEventListener('click', openSettings);
+document.getElementById('settingsCancelBtn').addEventListener('click', closeSettings);
+document.getElementById('settingsSaveBtn').addEventListener('click', saveSettings);
+document.getElementById('disconnectBtn').addEventListener('click', disconnectSheets);
+document.getElementById('copyScriptBtn').addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+    const btn = document.getElementById('copyScriptBtn');
+    const old = btn.textContent; btn.textContent = "Copied ✓";
+    setTimeout(()=>{ btn.textContent = old; }, 1600);
+  }catch(e){
+    const ta = document.getElementById('appsScriptCode'); ta.select();
+    document.execCommand('copy');
+  }
+});
+document.getElementById('settingsOverlay').addEventListener('click', (e)=>{ if(e.target.id==='settingsOverlay') closeSettings(); });
+
+renderCurriculum();
+loadData();
+</script>
+</body>
+</html>
